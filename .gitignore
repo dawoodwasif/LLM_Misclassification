@@ -1,0 +1,5 @@
+runs/
+*.log
+*.tmp
+__pycache__/
+*.pyc
