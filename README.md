@@ -1,6 +1,6 @@
-# FEVER BERT Misclassification & Uncertainty
+# FEVER BERT Misclassification Analysis
 
-This project fine-tunes BERT on the FEVER dataset (NLI format) and computes various uncertainty metrics to analyze misclassifications.
+This project fine-tunes BERT on the FEVER dataset (NLI format) and computes various signals to analyze misclassifications.
 
 ## Features
 
