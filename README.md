@@ -1,111 +1,161 @@
-# FEVER BERT Misclassification Analysis
+# Instance-Level Misclassification Signals on FEVER
 
-This project fine-tunes BERT on the FEVER dataset (NLI format) and computes various signals to analyze misclassifications.
+Code for the FEVER (text-classification) experiments in
 
-## Features
+> Q. Zhang, D. Chen, D. Wasif, S. Madabushi, A. Dogan, J. Liu, S. Chen, and J.-H. Cho.
+> *Managing AI Misclassification: A Survey of Instance-Level Detection, Explanation, and Minimization.*
+> Under review at ACM Computing Surveys, 2026.
 
-- **Model**: BERT (Fine-tuned for 3-way classification: Supports, Refutes, Not Enough Info).
-- **Dataset**: `pietrolesci/nli_fever` (Hugging Face Datasets).
-- **Misclassification Signals**:
-  1. **Maximum Softmax Probability (MSP) Confidence**
-   - **Column(s):** `msp`
-   - **Meaning:** model’s predicted-class probability `max_c p(y=c|x)`
-   - **Misclassification risk:** **low** `msp` (or use `1 - msp` as a risk score)
+The repository scores every test claim of a fine-tuned FEVER classifier with nine instance-level
+risk indicators, evaluates how well each indicator flags misclassifications, and tests decision-time
+(abstention) and training-time (class re-weighting) interventions against post-hoc calibration.
 
-    2. **Predictive Entropy (Softmax Entropy)**
-    - **Column(s):** `entropy`
-    - **Meaning:** uncertainty in the full predictive distribution `-Σ_c p_c log p_c`
-    - **Misclassification risk:** **high** `entropy`
+## Contents
 
-    3. **Probability Margin (Top-1 minus Top-2)**
-    - **Column(s):** `margin`
-    - **Meaning:** separation between the two most likely classes `p1 - p2`
-    - **Misclassification risk:** **small** `margin` (or use `-margin` as a risk score)
-
-    4. **Energy Score (Logit Energy, OOD-style confidence proxy)**
-    - **Column(s):** `energy`
-    - **Meaning:** `-logsumexp(logits)` computed from raw logits
-    - **Misclassification risk:** treat **extreme / low-confidence energy values** as higher risk (in your eval script you rank directly by `energy`)
-
-    5. **Temperature-Scaled MSP (Calibrated Confidence)**
-    - **Column(s):** `temp` (scalar T), `msp_temp`
-    - **Meaning:** MSP after temperature scaling `max softmax(logits / T)`
-    - **Misclassification risk:** **low** `msp_temp` (or use `1 - msp_temp`)
-
-    6. **MC Dropout Mutual Information (Epistemic Uncertainty)**
-    - **Column(s):** `mc_mutual_info`
-    - **Meaning:** `H(mean(p)) - mean(H(p))` across `mc_T` stochastic dropout passes
-    - **Misclassification risk:** **high** `mc_mutual_info`
-
-    7. **MC Dropout Max-Prob Variance (Stability of Confidence)**
-    - **Column(s):** `mc_var_maxprob`
-    - **Meaning:** `Var_t(max_c p_t(c|x))` across dropout passes
-    - **Misclassification risk:** **high** `mc_var_maxprob`
-
-    8. **Input-Embedding Gradient Norm (Instance Sensitivity)**
-    - **Column(s):** `grad_norm`
-    - **Meaning:** average per-token norm of `∂loss/∂embedding` for each example
-    - **Misclassification risk:** **high** `grad_norm`
-    - **Note:** this version uses the **true label** (needs labels), so it’s not strictly deployment-time unless you switch to a label-free proxy.
-
-## Structure
-
-- `run_fever_bert.py`: Main entry point for training and evaluation.
-- `utils.py`: General helpers, label mappings, and TemperatureScaler class.
-- `data.py`: Dataset inspection, preprocessing, and text extraction logic.
-- `scoring.py`: Implementations of uncertainty scoring algorithms.
-
-## Setup & Installation
-
-1. **Create and activate Conda environment:**
-   ```bash
-   conda create -n fever python=3.11
-   conda activate fever
-   ```
-
-2. **Install PyTorch (CUDA 11.8/12.x recommended):**
-   ```bash
-   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
-   # Or for CUDA 12.1:
-   # pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-   # Or for latest version:
-   # pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Usage
-
-**Quick Run (PowerShell):**
-
-```powershell
-python run_fever_bert.py --out_dir runs\fever_bert --epochs 1 --max_train 60000 --max_eval 6000 --mc_T 20 --gradN 2000
+```
+baseline/        Original single-run scoring pipeline (fine-tune, score, aggregate)
+experiments/     Revision experiments and analyses (training-time study, statistics, null models, cost)
+scripts/         End-to-end run scripts (CPU pilot and multi-seed GPU)
+tests/           End-to-end smoke test
+results/
+  rq4_study/     Outputs of the RQ4 training-time study reported in the paper
+  reported/      Summary outputs of the RQ3 analysis used for Fig. 11 and the overlap null
 ```
 
-**Evaluate Aggegates:**
+## Installation
 
-To generate summary statistics and plots from the results CSV:
+Python 3.10 or newer.
 
-```powershell
-python eval_aggregates.py --csv runs\fever_bert\fever_eval_scores.csv
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu121   # or the CPU wheel
+pip install -r requirements.txt
 ```
 
-**Key Arguments:**
+Tested with Python 3.13, PyTorch 2.14, Transformers 5.19 and Datasets 5.1. The FEVER data
+(`pietrolesci/nli_fever`) and the pretrained models are downloaded from the Hugging Face Hub on
+first use.
 
-| Argument | Description | Default |
-| :--- | :--- | :--- |
-| `--out_dir` | Directory to save model and results | `runs\fever_bert` |
-| `--dataset_name` | HF Dataset identifier | `pietrolesci/nli_fever` |
-| `--mc_T` | Number of MC Dropout passes | `20` |
-| `--gradN` | Number of samples to compute Gradient Norm for | `2000` |
-| `--swap_pair` | Fix swapped premise/hypothesis column names in nli_fever | `1` |
+## Quick start
 
-## Output
+All commands run from the repository root.
 
-The script produces `fever_eval_scores.csv` in the output directory containing:
-- True labels, Predicted labels, Correctness boolean.
-- Misclassification signal scores (MSP, Entropy, Margin, Energy, MC Vars, Grad Norm).
-- Extracted text (claim/evidence) used for classification.
+```bash
+bash tests/smoke_test.sh        # every script on a tiny configuration, ~10 min on CPU
+bash scripts/run_pilot.sh       # RQ4 training-time study at the reported scale, ~5 h on 2 CPU cores
+bash scripts/run_paper_scale.sh # full-scale study over several seeds (GPU)
+```
+
+The smoke test checks that each stage runs and writes its outputs; its numbers are not meaningful.
+
+## Indicators
+
+Every per-instance score is oriented so that **larger means more likely misclassified**.
+
+| Short name | Column | Definition | Cost |
+|---|---|---|---|
+| MSP | `risk_msp` | 1 − max softmax probability | 1 forward pass |
+| MSP+TS | `risk_msp_ts` | 1 − MSP after temperature scaling (fitted on validation) | 1 forward pass |
+| Entropy | `risk_entropy` | Shannon entropy of the softmax | 1 forward pass |
+| Margin | `risk_margin` | −(p₁ − p₂), top-1 minus top-2 probability | 1 forward pass |
+| Energy | `risk_energy` | Free energy E(x) = −log Σ exp(z), see note below | 1 forward pass |
+| MCD-Var | `risk_mcd_var` | Variance of the max probability over T MC-dropout passes | T forward passes |
+| MCD-MI | `risk_mcd_mi` | Mutual information (BALD) over T MC-dropout passes | T forward passes |
+| GraN-Pred | `risk_gran_pred` | Mean per-token L2 norm of ∂CE/∂(input embeddings) at the predicted label | forward + backward |
+| GraN-Gold | `risk_gran_gold` | Same at the gold label (oracle, not deployable) | forward + backward |
+
+Notes:
+
+- **Energy orientation.** `risk_energy` is the free energy, where higher energy means higher risk.
+  Ranking by log Σ exp(z), the negative energy used as an in-distribution score in Liu et al.
+  (2020), inverts the AUROC (AUROC < 0.5). The paper's RQ1 tables report Energy in that
+  confidence orientation and give the risk-oriented value 1 − AUROC in the captions.
+- **GraN-Gold is a label-informed reference.** Its logit-space factor ‖softmax(z) − e_y‖ is a
+  function of p(y | x), so it largely reads off correctness. `analyze_run.py` reports this
+  decomposition (`mechanism_checks.json`).
+- **Labels.** `pietrolesci/nli_fever` uses 0 = SUPPORTS, 1 = NOT ENOUGH INFO, 2 = REFUTES. All outputs
+  use class names. The dataset's `premise`/`hypothesis` columns hold the claim and the evidence,
+  respectively, and the model input is (evidence, claim).
+
+## Experiments
+
+### Baseline pipeline (`baseline/`)
+
+`run_fever_bert.py` fine-tunes a classifier (default `bert-base-uncased`; any Hugging Face sequence
+classifier via `--model_name`), scores the evaluation split with the indicators above, and writes
+`fever_eval_scores.csv`. In this pipeline, `grad_norm` is computed at the gold label (GraN-Gold).
+`eval_aggregates.py` reports AUROC, AUPRC, FPR@95TPR, precision/recall at k, selective accuracy and an
+optional logistic-regression ensemble.
+
+```bash
+python baseline/run_fever_bert.py --model_name microsoft/deberta-v3-base --out_dir runs/fever --max_eval 6000
+python baseline/eval_aggregates.py --csv runs/fever/fever_eval_scores.csv --out_dir runs/fever
+```
+
+### RQ4 training-time study (`experiments/`)
+
+| Step | Script | Output |
+|---|---|---|
+| Train (standard or REFUTES-weighted CE) and score all indicators | `train_and_score.py` | `val_logits.pt`, `test_logits.pt`, `test_scores.csv`, `meta.json` |
+| Detection metrics with confidence intervals, paired DeLong tests, Table-13 rates, mechanism checks | `analyze_run.py` | `rq1_indicators.csv`, `rq1_delong_tests.csv`, `rq2_breakdown.csv`, `table13_rates.json`, `mechanism_checks.json` |
+| Training-time vs. post-hoc interventions, with abstention at 90% coverage | `rq4_compare.py` | `rq4_all.csv`, `rq4_selection.json`, `rq4_risk_coverage.json` |
+| Per-instance latency and peak memory of each indicator | `bench_cost.py` | `cost.json` |
+| Mean, std and 95% CI over seeds | `aggregate_seeds.py` | `rq1_indicators_seeds.csv`, `rq4_seeds.csv` |
+| LaTeX tables generated from the result files | `make_tables.py` | `tables.tex` |
+
+`rq4_compare.py` compares, on one shared split:
+
+- **CE**: standard cross-entropy.
+- **CE+TS, CE+VS, CE+Dir**: temperature, vector and Dirichlet scaling, fitted on validation.
+- **WCE**: class-weighted cross-entropy with weight λ on REFUTES. λ is chosen on validation as the
+  value with the lowest REFUTES error whose accuracy stays within one point of CE.
+- **CE+bias**: CE plus a constant on the REFUTES logit, tuned on validation to match WCE's REFUTES
+  error. This control separates loss shaping from a simple threshold shift.
+
+Each system is evaluated with every abstention policy. ΔErr intervals are percentile-bootstrap
+intervals with re-ranking inside each resample.
+
+The reported study (`scripts/run_pilot.sh`) uses DeBERTa-v3-base, 5,000 training claims (word-embedding
+matrix frozen to fit the CPU memory budget), 600 validation and 1,500 test claims from FEVER `dev`, one
+epoch, seed 7. Its outputs are in `results/rq4_study/`, including the stored logits, so every reported
+table can be regenerated without retraining:
+
+```bash
+S=results/rq4_study/runs
+python experiments/analyze_run.py --run $S/ce --out results/check/ce
+python experiments/rq4_compare.py --ce $S/ce --wce $S/wce_1.25 $S/wce_1.5 $S/wce_2.0 --out results/check/rq4
+```
+
+### RQ3 null models and Fig. 11
+
+```bash
+# hypergeometric null for top-5 token overlap (median input 59 tokens) and Spearman null band
+python experiments/rq3_null.py --hist 6 23 18 3 0 --k 5 --m 28 59 --n_spearman 6000 --rho_max 0.022
+# Fig. 11 from the stored correlation matrix
+python experiments/plot_rq3_corr.py --csv results/reported/correlation_matrix.csv --out fig11.png
+```
+
+`rq3_null.py --scores` accepts per-instance scores (columns `slice`, `err`, `uq_*`, `xai_*`). It then
+computes permutation p-values and a within-group random-attribution null.
+
+## Scope
+
+This release contains the baseline scoring pipeline and all analyses added in the revision. The
+poisoning (backdoor, label-flip), evidence-shift, and Integrated-Gradients explanation experiments
+behind RQ1–RQ3 were run with an earlier version of the pipeline. Their summary outputs used in the
+paper are in `results/reported/`.
+
+## Hardware and runtime
+
+| Run | Hardware | Time |
+|---|---|---|
+| `tests/smoke_test.sh` | 2 CPU cores | ~10 min |
+| `scripts/run_pilot.sh` | 2 CPU cores, 8 GB RAM | ~5 h |
+| `scripts/run_paper_scale.sh` (3 seeds) | 1 GPU, ≥16 GB | ~12 h |
+
+On CPU with less than 8 GB of memory, keep `--freeze_word_emb` and the small batch size with gradient
+accumulation used in `run_pilot.sh`.
+
+## Citation
+
+See `CITATION.cff`.

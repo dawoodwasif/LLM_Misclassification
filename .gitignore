@@ -1,5 +1,25 @@
-runs/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Experiment outputs (keep the curated results/ folder)
+/runs/
+results/check/
+results/pilot/
+results/paper/
 *.log
 *.tmp
-__pycache__/
-*.pyc
+
+# Hugging Face cache and checkpoints
+hf/
+*.safetensors
+*.bin
+checkpoint-*/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

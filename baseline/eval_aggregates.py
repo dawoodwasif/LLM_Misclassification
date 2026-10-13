@@ -3,11 +3,9 @@
 Reads fever_eval_scores.csv produced by run_fever_bert.py and computes aggregated
 metrics for error-flagging signals (uncertainty / confidence indicators).
 
-Windows PowerShell:
-  (fever) PS> python eval_aggregates.py --csv runs\fever_bert\fever_eval_scores.csv
-Optional:
-  (fever) PS> python eval_aggregates.py --csv runs\fever_bert\fever_eval_scores.csv --out_dir runs\fever_bert
-  (fever) PS> python eval_aggregates.py --csv runs\fever_bert\fever_eval_scores.csv --do_ensemble
+Usage (from the repository root):
+  python baseline/eval_aggregates.py --csv runs/fever_bert/fever_eval_scores.csv
+  python baseline/eval_aggregates.py --csv runs/fever_bert/fever_eval_scores.csv --out_dir runs/fever_bert --do_ensemble
 
 It prints:
 - Dataset summary + accuracy

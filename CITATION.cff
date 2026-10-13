@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying survey."
+title: "Instance-Level Misclassification Signals on FEVER"
+type: software
+authors:
+  - given-names: Qi
+    family-names: Zhang
+  - given-names: Dian
+    family-names: Chen
+  - given-names: Dawood
+    family-names: Wasif
+  - given-names: Sindhuja
+    family-names: Madabushi
+  - given-names: Arda
+    family-names: Dogan
+  - given-names: Jonathan
+    family-names: Liu
+  - given-names: Steven
+    family-names: Chen
+  - given-names: Jin-Hee
+    family-names: Cho
+preferred-citation:
+  type: article
+  title: "Managing AI Misclassification: A Survey of Instance-Level Detection, Explanation, and Minimization"
+  authors:
+    - given-names: Qi
+      family-names: Zhang
+    - given-names: Dian
+      family-names: Chen
+    - given-names: Dawood
+      family-names: Wasif
+    - given-names: Sindhuja
+      family-names: Madabushi
+    - given-names: Arda
+      family-names: Dogan
+    - given-names: Jonathan
+      family-names: Liu
+    - given-names: Steven
+      family-names: Chen
+    - given-names: Jin-Hee
+      family-names: Cho
+  journal: "ACM Computing Surveys"
+  year: 2026
+  notes: "Under review"

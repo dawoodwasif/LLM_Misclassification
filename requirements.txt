@@ -1,8 +1,11 @@
-transformers 
-datasets
-accelerate
-evaluate
-scikit-learn 
-pandas
-numpy
-tqdm
+# Install PyTorch first for your platform (https://pytorch.org); tested with torch 2.14.
+torch>=2.1
+transformers>=4.56
+datasets>=2.18
+accelerate>=1.1
+sentencepiece>=0.1.99
+protobuf>=3.20
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+matplotlib>=3.7

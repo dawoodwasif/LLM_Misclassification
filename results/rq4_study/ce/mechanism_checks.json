@@ -1,0 +1,17 @@
+{
+ "AUROC(energy=-logsumexp, high=risk)": 0.6141441496891734,
+ "AUROC(logsumexp, high=risk) [= 1 - above]": 0.3858558503108266,
+ "AUROC(-max_logit)": 0.6180173922218607,
+ "spearman(logsumexp, MSP)": 0.9694361273962074,
+ "spearman(logsumexp, MSP) | wrong": 0.941521592122103,
+ "mean_logsumexp_correct": 2.1950358217068646,
+ "mean_logsumexp_wrong": 1.9220856092417062,
+ "AUROC(GraN-Gold)": 0.8912084868415268,
+ "AUROC(||p - e_gold|| logit-space only)": 0.999914269887188,
+ "AUROC(1 - p_gold)": 0.9996087189722938,
+ "spearman(GraN-Gold, 1-p_gold)": 0.8467377941124342,
+ "AUROC(GraN-Pred)": 0.6432813970051614,
+ "AUROC(||p - e_pred|| logit-space only)": 0.621620255167987,
+ "spearman(GraN-Pred, MSP-risk)": 0.8721268030231556,
+ "AUROC(GraN-Pred / logit-space norm)  [Jacobian factor alone]": 0.6301910682411698
+}

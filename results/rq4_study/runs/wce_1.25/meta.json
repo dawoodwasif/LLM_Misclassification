@@ -1,0 +1,55 @@
+{
+ "model": "microsoft/deberta-v3-base",
+ "refutes_weight": 1.25,
+ "n_train": 5000,
+ "n_val": 600,
+ "n_test": 1500,
+ "max_len": 128,
+ "epochs": 1.0,
+ "lr": 3e-05,
+ "bs": 4,
+ "eval_bs": 8,
+ "grad_accum": 4,
+ "mc_T": 0,
+ "no_gold": true,
+ "seed": 7,
+ "data_seed": 0,
+ "threads": 2,
+ "freeze_word_emb": true,
+ "out": "../runs/wce_1.25",
+ "device": "cpu",
+ "train_steps": 312,
+ "train_s": 2122.9762219660006,
+ "timings": {
+  "forward_val_test_s": 236.24204948199986,
+  "gran_pred_s": 414.99453475500013
+ },
+ "test_acc": 0.7126666666666667,
+ "val_acc": 0.7333333492279053,
+ "loss_log": [
+  [
+   50,
+   0.7133488655090332
+  ],
+  [
+   100,
+   0.5194575786590576
+  ],
+  [
+   150,
+   0.719478964805603
+  ],
+  [
+   200,
+   0.6046215891838074
+  ],
+  [
+   250,
+   0.10015779733657837
+  ],
+  [
+   300,
+   0.6537125110626221
+  ]
+ ]
+}

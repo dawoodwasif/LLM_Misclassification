@@ -1,0 +1,112 @@
+% ---- tab:fever_delong ----
+\begin{tabular}{lccc}\toprule
+Indicator & AUROC [95\% CI] & FRR@95 [95\% CI] & AURC \\ \midrule
+MSP & 0.620 [0.589, 0.652] & 0.895 [0.856, 0.921] & 0.210 \\
+MSP+TS & 0.619 [0.588, 0.651] & 0.890 [0.857, 0.926] & 0.211 \\
+Entropy & 0.617 [0.585, 0.648] & 0.891 [0.858, 0.924] & 0.212 \\
+Margin & 0.624 [0.593, 0.656] & 0.889 [0.853, 0.924] & 0.208 \\
+Energy & 0.614 [0.583, 0.646] & 0.883 [0.848, 0.920] & 0.211 \\
+MCD-Var & 0.614 [0.583, 0.646] & 0.888 [0.864, 0.923] & 0.212 \\
+MCD-MI & 0.617 [0.585, 0.648] & 0.881 [0.858, 0.934] & 0.211 \\
+GraN-Pred & 0.643 [0.612, 0.674] & 0.908 [0.869, 0.959] & 0.201 \\
+GraN-Gold & 0.891 [0.875, 0.907] & 0.329 [0.291, 0.379] & 0.075 \\
+\bottomrule\end{tabular}
+\begin{tabular}{lccc}\toprule
+Comparison & $\Delta$AUROC & SE & $p$ (DeLong) \\ \midrule
+MSP+TS vs.\ MSP & -0.001 & 0.001 & 0.014 \\
+Entropy vs.\ MSP & -0.004 & 0.002 & 0.020 \\
+Margin vs.\ MSP & +0.004 & 0.001 & 0.003 \\
+MCD-MI vs.\ MSP & -0.004 & 0.014 & 0.787 \\
+MCD-Var vs.\ MSP & -0.006 & 0.014 & 0.648 \\
+GraN-Pred vs.\ MSP & +0.023 & 0.009 & 0.008 \\
+GraN-Pred vs.\ Entropy & +0.027 & 0.009 & 0.004 \\
+GraN-Pred vs.\ MCD-MI & +0.026 & 0.010 & 0.011 \\
+GraN-Gold vs.\ GraN-Pred & +0.248 & 0.011 & $<$0.001 \\
+Energy vs.\ MSP & -0.006 & 0.004 & 0.141 \\
+\bottomrule\end{tabular}
+% n_test=1500 n_errors=422 error_rate=0.281 T=1.448
+% ---- tab:fever_mechanism ----
+\begin{tabular}{lc}\toprule Quantity & Value \\ \midrule
+AUROC(energy=-logsumexp, high=risk) & 0.614 \\
+AUROC(logsumexp, high=risk) [= 1 - above] & 0.386 \\
+AUROC(-max logit) & 0.618 \\
+spearman(logsumexp, MSP) & 0.969 \\
+spearman(logsumexp, MSP) $|$ wrong & 0.942 \\
+mean logsumexp correct & 2.195 \\
+mean logsumexp wrong & 1.922 \\
+AUROC(GraN-Gold) & 0.891 \\
+AUROC($|$$|$p - e gold$|$$|$ logit-space only) & 1.000 \\
+AUROC(1 - p gold) & 1.000 \\
+spearman(GraN-Gold, 1-p gold) & 0.847 \\
+AUROC(GraN-Pred) & 0.643 \\
+AUROC($|$$|$p - e pred$|$$|$ logit-space only) & 0.622 \\
+spearman(GraN-Pred, MSP-risk) & 0.872 \\
+AUROC(GraN-Pred / logit-space norm)  [Jacobian factor alone] & 0.630 \\
+\bottomrule\end{tabular}
+% table13 rates: {"n_test": 1500, "n_errors": 422, "error_rate": 0.2813, "T": 1.4484, "raw_P(MSP>=0.7|wrong)": 0.6801, "raw_P(wrong|MSP>=0.7)": 0.25, "raw_count_wrong_MSP>=0.7": 287, "raw_P(MSP>=0.9|wrong)": 0.3199, "raw_P(wrong|MSP>=0.9)": 0.1918, "raw_count_wrong_MSP>=0.9": 135, "raw_P(0.7<=MSP<0.9|wrong)": 0.3602, "raw_P(wrong|0.7<=MSP<0.9)": 0.3423, "ts_P(MSP>=0.7|wrong)": 0.3957, "ts_P(wrong|MSP>=0.7)": 0.2064, "ts_count_wrong_MSP>=0.7": 167, "ts_P(MSP>=0.9|wrong)": 0.0095, "ts_P(wrong|MSP>=0.9)": 0.1429, "ts_count_wrong_MSP>=0.9": 4, "ts_P(0.7<=MSP<0.9|wrong)": 0.3863, "ts_P(wrong|0.7<=MSP<0.9)": 0.2087, "error_rate_true_SUPPORTS": 0.12, "share_of_errors_true_SUPPORTS": 0.1422, "error_rate_true_REFUTES": 0.3583, "share_of_errors_true_REFUTES": 0.4194, "error_rate_true_NEI": 0.3656, "share_of_errors_true_NEI": 0.4384, "kendall_tau(MSP,MSP_TS)": 0.9852}
+% ---- tab:rq4_training (no abstention) ----
+\begin{tabular}{lcccccc}\toprule
+System & Error & \textsc{SUP} err & \textsc{NEI} err & \textsc{REF} err & ECE & HC-wrong \\ \midrule
+CE & 0.281 [0.259, 0.303] & 0.120 & 0.366 & 0.358 & 0.115 & 135 \\
+CE+TS & 0.281 [0.259, 0.303] & 0.120 & 0.366 & 0.358 & 0.060 & 4 \\
+CE+VS & 0.273 [0.251, 0.296] & 0.168 & 0.310 & 0.342 & 0.025 & 16 \\
+CE+Dir & 0.279 [0.256, 0.300] & 0.166 & 0.318 & 0.352 & 0.030 & 17 \\
+WCE(lambda=1.25) & 0.287 [0.267, 0.311] & 0.146 & 0.455 & 0.259 & 0.100 & 123 \\
+CE+bias(match lambda=1.25) & 0.293 [0.272, 0.317] & 0.130 & 0.488 & 0.259 & 0.126 & 148 \\
+\bottomrule\end{tabular}
+% ---- tab:rq4_policies (90% coverage) ----
+\begin{tabular}{llccccc}\toprule
+System & Policy & Cov. & Acc.\ err. & $\Delta$Err [95\% CI] & HC-wrong & \textsc{REF} err.\ (acc.) \\ \midrule
+CE & MSP & 0.900 & 0.264 & +0.018 [+0.010, +0.026] & 135 & 0.336 \\
+CE & Margin & 0.900 & 0.262 & +0.019 [+0.011, +0.027] & 135 & 0.334 \\
+CE & Entropy & 0.900 & 0.264 & +0.017 [+0.007, +0.024] & 135 & 0.325 \\
+CE & Energy & 0.900 & 0.268 & +0.013 [+0.005, +0.022] & 135 & 0.328 \\
+CE & GraN-Pred & 0.900 & 0.263 & +0.018 [+0.009, +0.027] & 135 & 0.349 \\
+CE & MCD-Var & 0.900 & 0.265 & +0.016 [+0.009, +0.025] & 126 & 0.380 \\
+CE & MCD-MI & 0.900 & 0.267 & +0.015 [+0.006, +0.022] & 125 & 0.365 \\
+CE+TS & MSP & 0.900 & 0.264 & +0.018 [+0.010, +0.027] & 4 & 0.334 \\
+CE+TS & Margin & 0.900 & 0.262 & +0.019 [+0.011, +0.028] & 4 & 0.334 \\
+CE+TS & Entropy & 0.900 & 0.267 & +0.014 [+0.005, +0.023] & 4 & 0.330 \\
+CE+TS & Energy & 0.900 & 0.267 & +0.015 [+0.006, +0.023] & 4 & 0.325 \\
+CE+TS & GraN-Pred & 0.900 & 0.263 & +0.018 [+0.009, +0.027] & 4 & 0.349 \\
+CE+TS & MCD-Var & 0.900 & 0.265 & +0.016 [+0.009, +0.025] & 4 & 0.380 \\
+CE+TS & MCD-MI & 0.900 & 0.267 & +0.015 [+0.006, +0.022] & 4 & 0.365 \\
+CE+VS & MSP & 0.900 & 0.247 & +0.027 [+0.019, +0.035] & 16 & 0.316 \\
+CE+VS & Margin & 0.900 & 0.247 & +0.026 [+0.018, +0.034] & 16 & 0.315 \\
+CE+VS & Entropy & 0.900 & 0.246 & +0.027 [+0.018, +0.037] & 16 & 0.307 \\
+CE+VS & Energy & 0.900 & 0.255 & +0.019 [+0.009, +0.026] & 16 & 0.298 \\
+CE+VS & GraN-Pred & 0.900 & 0.259 & +0.015 [+0.006, +0.023] & 16 & 0.344 \\
+CE+VS & MCD-Var & 0.900 & 0.261 & +0.013 [+0.005, +0.021] & 15 & 0.364 \\
+CE+VS & MCD-MI & 0.900 & 0.259 & +0.015 [+0.006, +0.023] & 15 & 0.353 \\
+CE+Dir & MSP & 0.900 & 0.245 & +0.033 [+0.025, +0.041] & 17 & 0.309 \\
+CE+Dir & Margin & 0.900 & 0.247 & +0.032 [+0.023, +0.040] & 17 & 0.316 \\
+CE+Dir & Entropy & 0.900 & 0.249 & +0.030 [+0.021, +0.038] & 17 & 0.309 \\
+CE+Dir & Energy & 0.900 & 0.290 & -0.012 [-0.019, -0.006] & 17 & 0.343 \\
+CE+Dir & GraN-Pred & 0.900 & 0.260 & +0.019 [+0.011, +0.027] & 17 & 0.349 \\
+CE+Dir & MCD-Var & 0.900 & 0.265 & +0.013 [+0.006, +0.022] & 16 & 0.373 \\
+CE+Dir & MCD-MI & 0.900 & 0.261 & +0.017 [+0.008, +0.025] & 16 & 0.356 \\
+WCE(lambda=1.25) & MSP & 0.900 & 0.259 & +0.029 [+0.022, +0.038] & 123 & 0.235 \\
+WCE(lambda=1.25) & Margin & 0.900 & 0.256 & +0.031 [+0.023, +0.039] & 123 & 0.235 \\
+WCE(lambda=1.25) & Entropy & 0.900 & 0.263 & +0.024 [+0.015, +0.032] & 123 & 0.237 \\
+WCE(lambda=1.25) & Energy & 0.900 & 0.261 & +0.026 [+0.017, +0.033] & 123 & 0.236 \\
+WCE(lambda=1.25) & GraN-Pred & 0.900 & 0.259 & +0.029 [+0.020, +0.037] & 123 & 0.233 \\
+CE+bias(match lambda=1.25) & MSP & 0.900 & 0.274 & +0.019 [+0.009, +0.026] & 148 & 0.232 \\
+CE+bias(match lambda=1.25) & Margin & 0.900 & 0.274 & +0.019 [+0.010, +0.027] & 148 & 0.229 \\
+CE+bias(match lambda=1.25) & Entropy & 0.900 & 0.278 & +0.016 [+0.006, +0.023] & 148 & 0.231 \\
+CE+bias(match lambda=1.25) & Energy & 0.900 & 0.279 & +0.015 [+0.006, +0.023] & 148 & 0.234 \\
+CE+bias(match lambda=1.25) & GraN-Pred & 0.900 & 0.275 & +0.019 [+0.011, +0.027] & 145 & 0.272 \\
+CE+bias(match lambda=1.25) & MCD-Var & 0.900 & 0.279 & +0.015 [+0.007, +0.023] & 131 & 0.275 \\
+CE+bias(match lambda=1.25) & MCD-MI & 0.900 & 0.276 & +0.018 [+0.009, +0.026] & 135 & 0.271 \\
+\bottomrule\end{tabular}
+% lambda selection: [{"run": "../runs/wce_1.25", "lam": 1.25, "val_acc": 0.7333333492279053, "val_REFUTES_err": 0.2331606149673462, "test_acc": 0.7126666666666667, "matched_bias": 1.2000000000000002}, {"run": "../runs/wce_1.5", "lam": 1.5, "val_acc": 0.5849999785423279, "val_REFUTES_err": 0.07772020995616913, "test_acc": 0.578, "matched_bias": 1.75}, {"run": "../runs/wce_2.0", "lam": 2.0, "val_acc": 0.6866666674613953, "val_REFUTES_err": 0.21243523061275482, "test_acc": 0.704, "matched_bias": 1.2999999999999998}]
+% ---- tab:fever_cost ----
+\begin{tabular}{lcccc}\toprule
+Indicator(s) & Batch & ms / instance & $\times$ forward & Peak extra mem.\ (MB) \\ \midrule
+forward (MSP, MSP+TS, Entropy, Margin, Energy) & 1 & 168.1 & 1.0 & 38 \\
+MCD-Var / MCD-MI (T=20) & 1 & 3817.9 & 22.7 & 48 \\
+GraN-Pred / GraN-Gold (fwd+bwd) & 1 & 247.1 & 1.5 & 252 \\
+forward (MSP, MSP+TS, Entropy, Margin, Energy) & 8 & 120.1 & 1.0 & 200 \\
+MCD-Var / MCD-MI (T=20) & 8 & 2870.7 & 23.9 & 199 \\
+GraN-Pred / GraN-Gold (fwd+bwd) & 8 & 330.6 & 2.8 & 1729 \\
+\bottomrule\end{tabular}
+% device=cpu threads=2

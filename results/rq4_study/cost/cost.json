@@ -1,0 +1,56 @@
+[
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 1,
+  "method": "forward (MSP, MSP+TS, Entropy, Margin, Energy)",
+  "ms_per_instance": 168.0577577291539,
+  "peak_extra_mem_MB": 37.73828125,
+  "latency_x_forward": 1.0
+ },
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 1,
+  "method": "MCD-Var / MCD-MI (T=20)",
+  "ms_per_instance": 3817.8783886041856,
+  "peak_extra_mem_MB": 47.59765625,
+  "latency_x_forward": 22.717656359292704
+ },
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 1,
+  "method": "GraN-Pred / GraN-Gold (fwd+bwd)",
+  "ms_per_instance": 247.05393870832873,
+  "peak_extra_mem_MB": 252.1484375,
+  "latency_x_forward": 1.4700537603654515
+ },
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 8,
+  "method": "forward (MSP, MSP+TS, Entropy, Margin, Energy)",
+  "ms_per_instance": 120.09679481252533,
+  "peak_extra_mem_MB": 200.4921875,
+  "latency_x_forward": 1.0
+ },
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 8,
+  "method": "MCD-Var / MCD-MI (T=20)",
+  "ms_per_instance": 2870.660934437486,
+  "peak_extra_mem_MB": 198.51953125,
+  "latency_x_forward": 23.90289381926198
+ },
+ {
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 8,
+  "method": "GraN-Pred / GraN-Gold (fwd+bwd)",
+  "ms_per_instance": 330.56599306246426,
+  "peak_extra_mem_MB": 1728.5703125,
+  "latency_x_forward": 2.752496380760932
+ }
+]

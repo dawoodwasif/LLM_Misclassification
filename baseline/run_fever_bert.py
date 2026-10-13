@@ -2,8 +2,8 @@
 # Works with modern `datasets` versions by using the parquet-based FEVER variant:
 #   dataset: pietrolesci/nli_fever  (FEVER reformatted as NLI: evidence-text + claim -> 3-way label)
 #
-# Quick run (Windows PowerShell):
-#   python run_fever_bert.py --out_dir runs\fever_bert --epochs 1 --max_train 60000 --max_eval 6000 --mc_T 20 --gradN 2000
+# Quick run (from the repository root):
+#   python baseline/run_fever_bert.py --out_dir runs/fever_bert --epochs 1 --max_train 60000 --max_eval 6000 --mc_T 20 --gradN 2000
 #
 # Notes:
 # - nli_fever community reports the "premise" and "hypothesis" column NAMES are swapped.
@@ -15,7 +15,6 @@
 
 import argparse
 import os
-import math
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
@@ -43,7 +42,7 @@ def main():
     ap.add_argument("--dataset_name", type=str, default="pietrolesci/nli_fever")
     ap.add_argument("--dataset_config", type=str, default=None)  # usually None for nli_fever
     ap.add_argument("--model_name", type=str, default="bert-base-uncased")
-    ap.add_argument("--out_dir", type=str, default=r"runs\fever_bert")
+    ap.add_argument("--out_dir", type=str, default=os.path.join("runs", "fever_bert"))
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--max_len", type=int, default=192)
     ap.add_argument("--epochs", type=int, default=1)
@@ -70,7 +69,6 @@ def main():
     else:
         ds = load_dataset(args.dataset_name)
 
-    valid_keys = [k for k in ds.keys()] # dummy check
     
     eval_split = pick_eval_split(ds)
 
