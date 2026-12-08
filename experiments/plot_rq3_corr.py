@@ -1,4 +1,4 @@
-"""Fig. 11: Spearman correlation between uncertainty indicators and explanation indicators on FEVER.
+"""Supplementary Fig. S9 (former Fig. 11): Spearman correlation between uncertainty indicators and explanation indicators on FEVER.
 
 Reads a correlation matrix CSV (rows = uncertainty indicators, columns = X1..X5), renames rows to
 the paper's short names, drops constant (all-NaN) rows, and groups rows by signal source.

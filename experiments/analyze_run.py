@@ -5,7 +5,7 @@
 Writes:
   rq1_indicators.csv        AUROC [DeLong 95% CI], FRR@95 [bootstrap 95% CI], AURC
   rq1_delong_tests.csv      paired DeLong tests for every ranking claim in the paper
-  rq2_breakdown.csv         per-class / per-MSP-bin AUROC (Table 13 layout)
+  rq2_breakdown.csv         per-class / per-MSP-bin AUROC (Supplementary Table S16 layout; former Table 13)
   table13_rates.json        both readings of the overconfidence statistics + band rates
   mechanism_checks.json     Energy orientation, temperature-scaling rank invariance, GraN decomposition
 """
@@ -71,7 +71,7 @@ def main():
             tests.append(dict(a=x, b=y, AUROC_a=ax, AUROC_b=ay, diff=d, se=se, z=z, p=p))
     pd.DataFrame(tests).to_csv(os.path.join(a.out, "rq1_delong_tests.csv"), index=False)
 
-    # ---------------- RQ2 breakdown (Table 13 layout) ----------------
+    # ---------------- RQ2 breakdown (Supplementary Table S16 layout; former Table 13) ----------------
     bins = [(0, .5), (.5, .7), (.7, .9), (.9, 1.0001)]
     br = []
     for name, col in inds:

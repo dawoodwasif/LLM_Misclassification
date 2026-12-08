@@ -10,6 +10,27 @@ The repository scores every test claim of a fine-tuned FEVER classifier with nin
 risk indicators, evaluates how well each indicator flags misclassifications, and tests decision-time
 (abstention) and training-time (class re-weighting) interventions against post-hoc calibration.
 
+**Note on the repository name.** The FEVER classifier is a DeBERTa-v3-base *encoder* with a
+three-way classification head (SUPPORTS / REFUTES / NOT ENOUGH INFO), not a generative large
+language model. The name `LLM_Misclassification` predates this framing; the paper does not call
+this classifier an LLM.
+
+## Where each paper result comes from
+
+Numbers refer to the revised paper and its Supplementary Material. Some file names in this
+repository keep the numbering of the first submission (for example `table13_rates.json`).
+
+| Paper item | Reproducible from this repository? | Source |
+|---|---|---|
+| Table 9; Supplementary Tables S25–S26 (RQ4 training-time study) | Yes, from stored logits or by retraining | `experiments/rq4_compare.py`, `results/rq4_study/` |
+| Supplementary Table S14, Supplementary Fig. S4 (latency and memory) | Yes | `experiments/bench_cost.py` |
+| Supplementary Table S15 (GraN-Gold mechanism checks) | Yes, on the RQ4-study classifier | `experiments/analyze_run.py` (`mechanism_checks.json`) |
+| Supplementary Table S16 (confidence rates of the errors; former Table 13) | Yes, on the RQ4-study classifier | `experiments/analyze_run.py` (`table13_rates.json`) |
+| Supplementary Fig. S9 (FEVER UQ–explanation correlations; former Fig. 11) | Figure only, from the stored correlation matrix | `experiments/plot_rq3_corr.py`, `results/reported/` |
+| RQ3 null models (Spearman band, top-5 overlap) | Yes, from the reported summaries | `experiments/rq3_null.py` |
+| Supplementary Table S13, Fig. S2 and Fig. S3 (poisoning and evidence-shift runs) | No: summary outputs only, see Scope | — |
+| Supplementary Table S17 (Integrated-Gradients explanation indicators) | No: summary outputs only, see Scope | — |
+
 ## Contents
 
 ```
@@ -19,7 +40,7 @@ scripts/         End-to-end run scripts (CPU pilot and multi-seed GPU)
 tests/           End-to-end smoke test
 results/
   rq4_study/     Outputs of the RQ4 training-time study reported in the paper
-  reported/      Summary outputs of the RQ3 analysis used for Fig. 11 and the overlap null
+  reported/      Summary outputs of the RQ3 analysis (Supplementary Fig. S9 and the overlap null)
 ```
 
 ## Installation
@@ -97,7 +118,7 @@ python baseline/eval_aggregates.py --csv runs/fever/fever_eval_scores.csv --out_
 | Step | Script | Output |
 |---|---|---|
 | Train (standard or REFUTES-weighted CE) and score all indicators | `train_and_score.py` | `val_logits.pt`, `test_logits.pt`, `test_scores.csv`, `meta.json` |
-| Detection metrics with confidence intervals, paired DeLong tests, Table-13 rates, mechanism checks | `analyze_run.py` | `rq1_indicators.csv`, `rq1_delong_tests.csv`, `rq2_breakdown.csv`, `table13_rates.json`, `mechanism_checks.json` |
+| Detection metrics with confidence intervals, paired DeLong tests, Supplementary Table S16 rates, mechanism checks | `analyze_run.py` | `rq1_indicators.csv`, `rq1_delong_tests.csv`, `rq2_breakdown.csv`, `table13_rates.json`, `mechanism_checks.json` |
 | Training-time vs. post-hoc interventions, with abstention at 90% coverage | `rq4_compare.py` | `rq4_all.csv`, `rq4_selection.json`, `rq4_risk_coverage.json` |
 | Per-instance latency and peak memory of each indicator | `bench_cost.py` | `cost.json` |
 | Mean, std and 95% CI over seeds | `aggregate_seeds.py` | `rq1_indicators_seeds.csv`, `rq4_seeds.csv` |
@@ -126,13 +147,13 @@ python experiments/analyze_run.py --run $S/ce --out results/check/ce
 python experiments/rq4_compare.py --ce $S/ce --wce $S/wce_1.25 $S/wce_1.5 $S/wce_2.0 --out results/check/rq4
 ```
 
-### RQ3 null models and Fig. 11
+### RQ3 null models and Supplementary Fig. S9
 
 ```bash
 # hypergeometric null for top-5 token overlap (median input 59 tokens) and Spearman null band
 python experiments/rq3_null.py --hist 6 23 18 3 0 --k 5 --m 28 59 --n_spearman 6000 --rho_max 0.022
-# Fig. 11 from the stored correlation matrix
-python experiments/plot_rq3_corr.py --csv results/reported/correlation_matrix.csv --out fig11.png
+# Supplementary Fig. S9 from the stored correlation matrix
+python experiments/plot_rq3_corr.py --csv results/reported/correlation_matrix.csv --out fig_s9.png
 ```
 
 `rq3_null.py --scores` accepts per-instance scores (columns `slice`, `err`, `uq_*`, `xai_*`). It then
@@ -141,9 +162,12 @@ computes permutation p-values and a within-group random-attribution null.
 ## Scope
 
 This release contains the baseline scoring pipeline and all analyses added in the revision. The
-poisoning (backdoor, label-flip), evidence-shift, and Integrated-Gradients explanation experiments
-behind RQ1–RQ3 were run with an earlier version of the pipeline. Their summary outputs used in the
-paper are in `results/reported/`.
+poisoning (backdoor and label-flip at 1–20%), evidence-shift (truncation, append), and
+Integrated-Gradients explanation experiments behind RQ1–RQ3 were run with an earlier version of the
+pipeline, which is not included. Only their summary outputs used in the paper are in
+`results/reported/`, so Supplementary Tables S13 and S17 and Supplementary Figs. S2 and S3 cannot be
+regenerated from this repository. The baseline pipeline computes the same clean-data indicators,
+and everything else listed in the table above can be rerun.
 
 ## Hardware and runtime
 
